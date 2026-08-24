@@ -312,33 +312,7 @@ The classification belongs to the **pair consisting of the residual state and th
   <b>Figure 3.</b> The fracture state is solved first. The residual contribution is then evaluated as a post-processing diagnostic by comparing residual and residual-free configurational forces at the same crack geometry and virtual extension.
 </p>
 
-The mechanics can be summarized as
 
-```text
-Residual eigenstrain
-        |
-        v
-Mechanical equilibration
-   (u_r, T_r)
-        |
-        v
-External loading + phase-field fracture
-   (u, phi, T)
-        |
-        v
-Diffuse virtual crack extension V
-        |
-        v
-G_l^R   and   G_l^F
-        |
-        v
-I_l^res = G_l^R - G_l^F
-        |
-        v
-Shielding index S_l
-   /        |        \
-shielding  neutral  anti-shielding
-```
 
 ---
 

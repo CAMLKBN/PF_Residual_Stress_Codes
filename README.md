@@ -347,7 +347,7 @@ shielding  neutral  anti-shielding
 The residual equilibration is solved first. The externally loaded fracture problem is then advanced incrementally using a staggered displacement/phase-field scheme. The configurational diagnostic is evaluated only after the fracture state at a load step has converged.
 
 <p align="center">
-  <img src="assets/Fig_4_Staggered_Acceleration.png" width="760" alt="Residual-controlled acceleration of the staggered phase-field solve">
+  <img src="assets/Fig_4_Staggered_Acceleration.png" width="560" alt="Residual-controlled acceleration of the staggered phase-field solve">
 </p>
 
 <p align="center">

@@ -1,69 +1,39 @@
 # A Configurational Phase-Field Criterion for Residual-Stress Shielding in Brittle Fracture
 
-[![Python](https://img.shields.io/badge/Python-scientific%20computing-blue)](#)
-[![DOLFINx](https://img.shields.io/badge/FEM-DOLFINx-orange)](#)
-[![PETSc](https://img.shields.io/badge/Solver-PETSc-red)](#)
 [![Phase Field](https://img.shields.io/badge/Method-Phase--Field%20Fracture-purple)](#)
 [![Configurational Mechanics](https://img.shields.io/badge/Mechanics-Configurational%20Forces-green)](#)
+[![DOLFINx](https://img.shields.io/badge/FEM-DOLFINx-orange)](#)
+[![PETSc](https://img.shields.io/badge/Solver-PETSc-red)](#)
 
-This repository accompanies the paper:
+This repository accompanies the paper
 
 > **A Configurational Phase-Field Criterion for Residual-Stress Shielding in Brittle Fracture**  
 > **V. S. Maduri and K. B. Nakshatrala**  
 > Department of Civil and Environmental Engineering, University of Houston
 
-The central question is:
+The paper asks a basic fracture-mechanics question:
 
 > **When does a self-equilibrated residual-stress field shield a crack, and when does it anti-shield it?**
 
-Residual stress is introduced through a prescribed eigenstrain and mechanically equilibrated before external loading. A diffuse virtual crack-extension calculation then isolates the residual contribution to the configurational crack-driving force. The resulting shielding index classifies a selected crack-extension mode as **shielding**, **neutral**, or **anti-shielding**.
-
-The key physical message is simple: **residual stress does not shield a crack by sign alone; it shields by where it acts relative to the crack-extension sensitivity field.**
+The central result is that shielding cannot be inferred from the local sign of residual stress alone. Residual stress influences fracture through its **configurational interaction with the crack-extension sensitivity field**. The framework therefore proceeds from a prescribed residual eigenstrain, to mechanical equilibration, to phase-field fracture, and finally to a virtual crack-extension diagnostic that isolates the residual contribution to crack driving.
 
 ---
 
 ## Graphical abstract
 
 <p align="center">
-  <img src="assets/Graphical_Abstract.png" width="880" alt="Graphical abstract for residual-stress shielding">
+  <img src="assets/Graphical_Abstract.png" width="880" alt="Graphical abstract for configurational residual-stress shielding">
 </p>
 
 <p align="center">
-  <b>Graphical abstract.</b> Residual-stress shielding is governed by the configurational interaction between a self-equilibrated residual field and the crack-extension sensitivity field.
+  <b>Graphical abstract.</b> Residual-stress shielding is controlled by where the self-equilibrated residual field acts relative to the crack-extension sensitivity field.
 </p>
 
 ---
 
-## Main ideas
+## From residual eigenstrain to fracture
 
-- Residual stress is generated from a **prescribed residual eigenstrain**, not imposed as an arbitrary stress tensor.
-- The residual state is **mechanically equilibrated** before external loading.
-- Fracture is described by a **variational AT2 phase-field formulation** with tensile degradation.
-- A **diffuse virtual crack extension** defines a regularized configurational crack-driving force.
-- A **fixed-state residual-free comparison** isolates the contribution caused by residual stress.
-- The interaction functional is normalized into a bounded **shielding index**.
-- The sign of the index is **mode dependent**: the same residual field can shield one crack extension and assist another.
-- The relevant mechanism is **configurational overlap**, not the local sign of a residual-stress component.
-
----
-
-## Conceptual framework
-
-<p align="center">
-  <img src="assets/Fig_2_Conceptual_Overview.png" width="920" alt="Conceptual framework for residual-stress shielding">
-</p>
-
-<p align="center">
-  <b>Figure 2.</b> Processing-induced incompatibility generates a self-equilibrated residual state. The eigenstrain-based phase-field model carries this state into fracture, and a virtual crack-extension field interrogates whether the residual contribution lowers or raises the crack-driving force.
-</p>
-
----
-
-# Ten key equations
-
-The equations below summarize the essential mechanics used in the paper.
-
-### 1. Small-strain kinematics and elastic strain
+Residual stress is **not prescribed directly**. The material input is a residual eigenstrain field \(\mathbf{E}_r(\mathbf{x})\). Under infinitesimal kinematics,
 
 ```math
 \mathbf{E}(\mathbf{u})
@@ -75,42 +45,12 @@ The equations below summarize the essential mechanics used in the paper.
 \mathrm{grad}[\mathbf{u}]^{T}
 \right),
 \qquad
-\mathbf{E}_{e}(\mathbf{u})
+\mathbf{E}_e(\mathbf{u})
 =
-\mathbf{E}(\mathbf{u})-\mathbf{E}_{r}.
+\mathbf{E}(\mathbf{u})-\mathbf{E}_r .
 ```
 
-### 2. Tensile degradation of the elastic energy
-
-```math
-g(\phi)
-=
-(1-\eta)(1-\phi)^2+\eta,
-\qquad
-\psi_d(\mathbf{E}_e,\phi)
-=
-g(\phi)\psi^{+}(\mathbf{E}_e)
-+
-\psi^{-}(\mathbf{E}_e).
-```
-
-### 3. AT2 regularized crack density
-
-```math
-\gamma_{\ell}
-\left(
-\phi,\mathrm{grad}[\phi]
-\right)
-=
-\frac{\phi^2}{2\ell}
-+
-\frac{\ell}{2}
-\mathrm{grad}[\phi]
-\boldsymbol{\cdot}
-\mathrm{grad}[\phi].
-```
-
-### 4. Residual equilibration
+The residual displacement is obtained by allowing the body to equilibrate elastically in the absence of external loading:
 
 ```math
 \mathbf{u}_r
@@ -121,17 +61,47 @@ g(\phi)\psi^{+}(\mathbf{E}_e)
 \left(
 \mathbf{E}(\mathbf{v})-\mathbf{E}_r
 \right)
-\,\mathrm{d}\Omega,
-\qquad
+\,\mathrm{d}\Omega ,
+```
+
+with the corresponding self-equilibrated residual stress
+
+```math
 \mathbf{T}_r
 =
 \mathbb{C}
 \left(
 \mathbf{E}(\mathbf{u}_r)-\mathbf{E}_r
-\right).
+\right),
+\qquad
+\mathrm{div}[\mathbf{T}_r]=\mathbf{0}.
 ```
 
-### 5. Phase-field total potential
+Thus, the residual stress follows from the eigenstrain, constitutive law, geometry, boundary conditions, and equilibrium; it is not an independently imposed stress pattern.
+
+<p align="center">
+  <img src="assets/Fig_2_Conceptual_Overview.png" width="920" alt="Conceptual overview of the residual-stress phase-field framework">
+</p>
+
+<p align="center">
+  <b>Figure 2.</b> Processing-induced incompatibility generates a self-equilibrated residual state. The residual eigenstrain then enters the phase-field fracture problem, and its effect on crack advance is interrogated configurationally.
+</p>
+
+---
+
+## Phase-field fracture on the equilibrated residual state
+
+External loading is applied after residual equilibration. The total displacement is decomposed as
+
+```math
+\mathbf{u}
+=
+\mathbf{u}_r+\mathbf{u}_e ,
+```
+
+so that the residual state remains embedded in the elastic strain throughout fracture evolution.
+
+The regularized potential energy is
 
 ```math
 \Pi_{\ell}
@@ -145,23 +115,65 @@ g(\phi)\psi^{+}(\mathbf{E}_e)
 \,\mathrm{d}\Omega
 +
 \int_{\Omega}
-G_{c0}\,
-\gamma_{\ell}
-\left(
-\phi,\mathrm{grad}[\phi]
-\right)
+G_{c0}
+\left[
+\frac{\phi^2}{2\ell}
++
+\frac{\ell}{2}
+\mathrm{grad}[\phi]\cdot\mathrm{grad}[\phi]
+\right]
 \,\mathrm{d}\Omega
 -
-W_{\mathrm{ext}}(\mathbf{u}).
+W_{\mathrm{ext}}(\mathbf{u}) .
 ```
 
-### 6. Diffuse virtual crack extension
+The elastic energy uses a tension-compression split,
+
+```math
+\psi_d(\mathbf{E}_e,\phi)
+=
+g(\phi)\psi^{+}(\mathbf{E}_e)
++
+\psi^{-}(\mathbf{E}_e),
+\qquad
+g(\phi)
+=
+(1-\eta)(1-\phi)^2+\eta ,
+```
+
+so that tensile deformation drives fracture while the compressive contribution is retained without degradation.
+
+The phase field is irreversible: once a crack has formed, subsequent loading cannot heal it. In the computations this is enforced through the history field
+
+```math
+\mathcal{H}(\mathbf{x},t)
+=
+\max_{\tau\in[0,t]}
+\psi^{+}
+\left(
+\mathbf{E}(\mathbf{u}(\mathbf{x},\tau))-\mathbf{E}_r(\mathbf{x})
+\right).
+```
+
+---
+
+## Diffuse virtual crack extension
+
+Once a converged fracture state has been obtained, the crack is interrogated by a smooth material perturbation localized near the active diffuse crack front:
 
 ```math
 \boldsymbol{\chi}_a(\mathbf{x})
 =
-\mathbf{x}+a\mathbf{V}(\mathbf{x}),
-\qquad
+\mathbf{x}
++
+a\,\mathbf{V}(\mathbf{x}) .
+```
+
+This is a **material variation**, not an additional physical loading step. It virtually advances the current diffuse crack relative to the prescribed residual-eigenstrain field.
+
+The corresponding elastic-strain sensitivity is
+
+```math
 D_{\mathbf{V}}\mathbf{E}_e
 =
 -
@@ -174,7 +186,7 @@ D_{\mathbf{V}}\mathbf{E}_e
 \mathrm{grad}[\mathbf{E}_r]\mathbf{V}.
 ```
 
-### 7. Diffuse energy-momentum tensor and eigenstrain source
+The material derivative of the phase-field energy introduces the diffuse energy-momentum tensor
 
 ```math
 \mathbf{P}_{\ell}
@@ -184,19 +196,19 @@ D_{\mathbf{V}}\mathbf{E}_e
 \mathrm{grad}[\mathbf{u}]^{T}\mathbf{T}
 -
 G_{c0}\ell\,
-\mathrm{grad}[\phi]
-\otimes
-\mathrm{grad}[\phi],
-\qquad
-\left(
-\mathbf{b}^{E}_{\ell}
-\right)_k
+\mathrm{grad}[\phi]\otimes\mathrm{grad}[\phi],
+```
+
+together with the configurational source generated by spatial variation of the prescribed eigenstrain,
+
+```math
+\left(\mathbf{b}^{E}_{\ell}\right)_k
 =
 T_{ij}
 \frac{\partial (E_r)_{ij}}{\partial x_k}.
 ```
 
-### 8. Regularized configurational crack-driving force
+The regularized configurational crack-driving force associated with the selected virtual extension is then
 
 ```math
 \mathcal{G}_{\ell}[\mathbf{V}]
@@ -207,18 +219,24 @@ D_{\mathbf{V}}\Pi_{\ell}
 -
 \int_{\Omega}
 \mathbf{P}_{\ell}
-\boldsymbol{\cdot}
+\cdot
 \mathrm{grad}[\mathbf{V}]
 \,\mathrm{d}\Omega
 +
 \int_{\Omega}
 \mathbf{b}^{E}_{\ell}
-\boldsymbol{\cdot}
+\cdot
 \mathbf{V}
-\,\mathrm{d}\Omega.
+\,\mathrm{d}\Omega .
 ```
 
-### 9. Residual-stress interaction functional
+This is the phase-field counterpart of a material-force or configurational-force measure of crack advance.
+
+---
+
+## Isolating the residual-stress contribution
+
+The crucial step is a **fixed-state comparison**. At the same loading step, with the same crack geometry and the same virtual extension field,
 
 ```math
 \mathbf{u}^{R}
@@ -227,16 +245,24 @@ D_{\mathbf{V}}\Pi_{\ell}
 \qquad
 \mathbf{u}^{F}
 =
-\mathbf{u}_e,
-\qquad
+\mathbf{u}_e .
+```
+
+The superscript \(R\) denotes the residually stressed diagnostic state, while \(F\) denotes the residual-free fixed-state comparison. No second residual-free fracture evolution is required.
+
+The residual-stress interaction functional is defined by
+
+```math
 \mathcal{I}^{\mathrm{res}}_{\ell}[\mathbf{V}]
 =
 \mathcal{G}^{R}_{\ell}[\mathbf{V}]
 -
-\mathcal{G}^{F}_{\ell}[\mathbf{V}].
+\mathcal{G}^{F}_{\ell}[\mathbf{V}] .
 ```
 
-### 10. Bounded shielding index
+This quantity isolates the part of the configurational crack-driving force attributable to the residual state.
+
+The bounded shielding index is
 
 ```math
 S_{\ell}[\mathbf{V}]
@@ -244,83 +270,108 @@ S_{\ell}[\mathbf{V}]
 \frac{
 \mathcal{I}^{\mathrm{res}}_{\ell}[\mathbf{V}]
 }{
-\left|\mathcal{G}^{F}_{\ell}[\mathbf{V}]\right|
+\left|
+\mathcal{G}^{F}_{\ell}[\mathbf{V}]
+\right|
 +
-\left|\mathcal{I}^{\mathrm{res}}_{\ell}[\mathbf{V}]\right|
+\left|
+\mathcal{I}^{\mathrm{res}}_{\ell}[\mathbf{V}]
+\right|
 +
 \epsilon
-},
-\qquad
-\begin{cases}
-S_{\ell}<0 & \mathrm{shielding},\\
-S_{\ell}\approx 0 & \mathrm{neutral},\\
-S_{\ell}>0 & \mathrm{anti\! - \!shielding}.
-\end{cases}
+}.
 ```
 
-The classification belongs to the pair **(residual state, crack-extension mode)**; it is not a permanent label attached to a residual-stress field.
+Its sign gives the classification
+
+```math
+S_{\ell}<0
+\quad\Longrightarrow\quad
+\mathrm{shielding},
+\qquad
+S_{\ell}\approx 0
+\quad\Longrightarrow\quad
+\mathrm{neutral},
+\qquad
+S_{\ell}>0
+\quad\Longrightarrow\quad
+\mathrm{anti\mbox{-}shielding}.
+```
+
+The classification belongs to the **pair consisting of the residual state and the selected crack-extension mode**. A residual field can therefore shield one admissible extension while assisting another.
 
 ---
 
-## Configurational diagnostic
+## Configurational diagnostic workflow
 
 <p align="center">
-  <img src="assets/Fig_3_Configurational_Workflow.png" width="850" alt="Configurational diagnostic workflow">
+  <img src="assets/Fig_3_Configurational_Workflow.png" width="850" alt="Configurational residual-stress diagnostic workflow">
 </p>
 
 <p align="center">
-  <b>Figure 3.</b> The residual eigenstrain is equilibrated first, followed by the phase-field state solve. The configurational diagnostic is then evaluated as post-processing using the same crack geometry and virtual extension in the residual and residual-free fixed-state evaluations.
+  <b>Figure 3.</b> The fracture state is solved first. The residual contribution is then evaluated as a post-processing diagnostic by comparing residual and residual-free configurational forces at the same crack geometry and virtual extension.
 </p>
+
+The mechanics can be summarized as
 
 ```text
-Prescribed residual eigenstrain
-            |
-            v
-Residual equilibration
-      (u_r, T_r)
-            |
-            v
-Phase-field fracture state
-      (u, phi, T)
-            |
-            v
-Virtual crack extension V
-            |
-            v
-G_l^R and G_l^F
-            |
-            v
+Residual eigenstrain
+        |
+        v
+Mechanical equilibration
+   (u_r, T_r)
+        |
+        v
+External loading + phase-field fracture
+   (u, phi, T)
+        |
+        v
+Diffuse virtual crack extension V
+        |
+        v
+G_l^R   and   G_l^F
+        |
+        v
 I_l^res = G_l^R - G_l^F
-            |
-            v
+        |
+        v
 Shielding index S_l
-            |
-     -------------------
-     |        |        |
- shielding  neutral  anti-shielding
+   /        |        \
+shielding  neutral  anti-shielding
 ```
 
 ---
 
-## Staggered solution algorithm
+## Numerical solution strategy
+
+The residual equilibration is solved first. The externally loaded fracture problem is then advanced incrementally using a staggered displacement/phase-field scheme. The configurational diagnostic is evaluated only after the fracture state at a load step has converged.
 
 <p align="center">
-  <img src="assets/Fig_4_Staggered_Acceleration.png" width="760" alt="Residual-controlled staggered phase-field algorithm">
+  <img src="assets/Fig_4_Staggered_Acceleration.png" width="760" alt="Residual-controlled acceleration of the staggered phase-field solve">
 </p>
 
 <p align="center">
-  <b>Figure 4.</b> Residual-controlled acceleration of the staggered phase-field solve. Anderson acceleration is retained while the fixed-point residual decreases; otherwise over-relaxation is used until monotone residual decay is recovered.
+  <b>Figure 4.</b> Residual-controlled acceleration of the staggered phase-field solve. Anderson acceleration is used while the fixed-point residual decreases; otherwise over-relaxation is activated until monotone decay is recovered.
 </p>
 
-The acceleration acts on the staggered iterates only. It does not alter the governing finite-element equations or the converged solution.
+The finite-element systems are assembled in **DOLFINx** and solved with **PETSc**. The acceleration acts only on the staggered iterates and does not modify the governing equations or the converged solution.
 
 ---
 
 ## Physical interpretation
 
-The shielding index is a **configurational interaction measure**, not a local stress criterion. A residual field contributes to fracture only where its energy-momentum and eigenstrain-source terms interact with the chosen virtual crack-extension field.
+The interaction functional makes precise why **stress sign alone is not a fracture criterion**.
 
-> **Residual-stress engineering should control not only the magnitude and sign of residual stress, but its placement relative to likely crack-extension modes.**
+The virtual extension field identifies the material region participating in a prospective crack advance. Residual stresses matter only through their signed configurational interaction with that region. Consequently,
+
+- a compressive region can have little influence when it lies outside the active crack-extension zone;
+- a tensile compensating region can be nearly neutral when its overlap is weak;
+- the same residual field can become important as the crack approaches it;
+- the classification can change when the admissible crack-extension direction changes.
+
+The resulting design principle is:
+
+> **Residual-stress engineering should control the placement of self-equilibrated stress fields relative to likely crack-extension modes, rather than relying only on the local magnitude or sign of residual stress.**
 
 ---
 
